@@ -91,7 +91,7 @@ details.more summary { cursor: pointer; color: var(--muted); font-size: 14px; ma
 .login input { font: inherit; font-size: 16px; padding: 12px 14px; border: 0; background: #fff; color: #111; }
 .login button { font: inherit; font-weight: 600; padding: 12px 14px; border: 0; background: var(--teal); color: #fff; cursor: pointer; }
 .login-brand { margin-bottom: 28px; }
-.login-brand img { display: block; height: 64px; width: auto; }
+.login-brand img { display: block; height: 38px; width: auto; }
 .login-brand p { margin: 12px 0 0; color: #aeb6bb; font-size: 14px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
 .login .err { color: #ffb4b4; font-size: 14px; margin: 0; }
 td:nth-child(2) { white-space: nowrap; }
