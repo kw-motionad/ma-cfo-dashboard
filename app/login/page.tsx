@@ -9,9 +9,9 @@ export default async function LoginPage() {
   return (
     <main className="login">
       <div>
-        <div className="brand" style={{ marginBottom: 20 }}>
-          <img src="/ma-sun.png" alt="" width={30} height={30} />
-          <span>MOTION ADRENALINE</span>
+        <div className="login-brand">
+          <img src="/ma-logo.png" alt="Motion Adrenaline" />
+          <p>CFO System</p>
         </div>
         <LoginForm />
         {setupProblem() ? <SettingsCheck /> : null}
