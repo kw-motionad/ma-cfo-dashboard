@@ -1,0 +1,54 @@
+import 'server-only';
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import { cookies } from 'next/headers';
+
+export const SESSION_COOKIE = 'ma_session';
+const MAX_AGE = 60 * 60 * 24 * 90; // 90 days: sign in once in Wavebox and stay signed in
+
+function secret(): string {
+  const s = process.env.SESSION_SECRET;
+  if (!s || s.length < 32) throw new Error('SESSION_SECRET must be set to at least 32 characters.');
+  return s;
+}
+
+function sign(value: string): string {
+  return createHmac('sha256', secret()).update(value).digest('base64url');
+}
+
+function safeEqual(a: string, b: string): boolean {
+  const x = Buffer.from(a), y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+}
+
+export function checkPassword(input: string): boolean {
+  const pw = process.env.APP_PASSWORD;
+  if (!pw) return false;
+  // Compare HMACs so length differences don't leak.
+  return safeEqual(sign(`pw:${input}`), sign(`pw:${pw}`));
+}
+
+export async function createSession() {
+  const expires = Date.now() + MAX_AGE * 1000;
+  const payload = `v1.${expires}`;
+  (await cookies()).set(SESSION_COOKIE, `${payload}.${sign(payload)}`, {
+    httpOnly: true, secure: true, sameSite: 'lax', path: '/', maxAge: MAX_AGE
+  });
+}
+
+export async function clearSession() {
+  (await cookies()).delete(SESSION_COOKIE);
+}
+
+export function verifySessionValue(value: string | undefined): boolean {
+  if (!value) return false;
+  const i = value.lastIndexOf('.');
+  if (i < 0) return false;
+  const payload = value.slice(0, i), mac = value.slice(i + 1);
+  if (!safeEqual(mac, sign(payload))) return false;
+  const expires = Number(payload.split('.')[1]);
+  return Number.isFinite(expires) && expires > Date.now();
+}
+
+export async function isSignedIn(): Promise<boolean> {
+  return verifySessionValue((await cookies()).get(SESSION_COOKIE)?.value);
+}
