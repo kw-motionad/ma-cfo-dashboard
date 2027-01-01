@@ -12,7 +12,12 @@ const when = (iso: string | null) =>
 
 export default async function DashLayout({ children }: { children: React.ReactNode }) {
   if (!(await isSignedIn())) redirect('/login');
-  const d = await loadDashboard();
+  let d: Awaited<ReturnType<typeof loadDashboard>>;
+  try {
+    d = await loadDashboard();
+  } catch (e) {
+    return <SetupError message={e instanceof Error ? e.message : String(e)} />;
+  }
   const warnings = d.snapshot?.warnings || [];
 
   return (
@@ -58,5 +63,29 @@ export default async function DashLayout({ children }: { children: React.ReactNo
         </div>
       </footer>
     </div>
+  );
+}
+
+function SetupError({ message }: { message: string }) {
+  const m = message.toLowerCase();
+  const hint = /supabase_url|service_role_key must be set/.test(m)
+    ? 'SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is missing in Vercel. Add both, then redeploy.'
+    : /invalid api key|jwt|unauthorized|401|invalid.*key|no api key/.test(m)
+    ? 'Supabase rejected the key. SUPABASE_SERVICE_ROLE_KEY must be the secret (service_role) key from Supabase → Project Settings → API keys — not the anon/publishable key — and SUPABASE_URL must be https://shdykpzeoswskergcrwd.supabase.co.'
+    : /does not exist|relation|schema cache|could not find the table/.test(m)
+    ? 'A database table is missing. Run supabase/schema.sql (and the files in supabase/migrations) in the Supabase SQL Editor for the ma-cfo project.'
+    : /fetch failed|enotfound|getaddrinfo|network/.test(m)
+    ? 'The app couldn\'t reach Supabase. Check SUPABASE_URL is exactly https://shdykpzeoswskergcrwd.supabase.co and the project isn\'t paused.'
+    : 'Check the Supabase settings in Vercel, then redeploy.';
+  return (
+    <main className="login">
+      <div style={{ maxWidth: 560 }}>
+        <div className="brand" style={{ marginBottom: 20 }}><img src="/ma-sun.png" alt="" width={30} height={30} /><span>MOTION ADRENALINE</span></div>
+        <p className="tag">The dashboard can&apos;t load its data</p>
+        <p style={{ fontSize: 18, lineHeight: 1.5, margin: '10px 0' }}>{hint}</p>
+        <p className="small-light">Error: {message.slice(0, 300)}</p>
+        <form action={logout} style={{ marginTop: 18 }}><button className="btn ghost" type="submit">Sign out</button></form>
+      </div>
+    </main>
   );
 }
