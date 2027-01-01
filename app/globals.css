@@ -209,3 +209,8 @@ main .down { color: var(--red); }
 .chip.on { background: var(--teal); border-color: var(--teal); color: #fff; }
 main a:not(.btn):not(.card) { color: var(--teal); font-weight: 500; }
 @media (max-width: 560px) { .herogrid.four { grid-template-columns: 1fr 1fr; gap: 14px 18px; } .herogrid.four .hero-num2 { font-size: 26px; } }
+.setupcheck { margin-top: 28px; width: min(420px, 100%); border-top: 1px solid #33383d; padding-top: 16px; }
+.setupcheck ul { list-style: none; padding: 0; margin: 10px 0; font-size: 14px; line-height: 1.9; font-family: ui-monospace, Menlo, monospace; }
+.setupcheck .ok { color: #8fd0b9; } .setupcheck .no { color: #ff9a9a; }
+.small-light { color: #aeb6bb; font-size: 13px; line-height: 1.5; margin: 6px 0; }
+.small-light b { color: #fff; font-weight: 600; }

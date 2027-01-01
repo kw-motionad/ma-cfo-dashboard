@@ -20,6 +20,22 @@ function safeEqual(a: string, b: string): boolean {
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
+const REQUIRED = ['APP_PASSWORD', 'SESSION_SECRET', 'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'XERO_CLIENT_ID', 'XERO_CLIENT_SECRET', 'XERO_REDIRECT_URI', 'CRON_SECRET'];
+
+/** Which settings this deployment can see — names and yes/no only, never values. Shown only while sign-in is broken. */
+export function settingsCheck(): { env: string; host: string; vars: { name: string; set: boolean; note?: string }[]; lookalikes: string[] } {
+  const vars = REQUIRED.map((name) => {
+    const raw = process.env[name];
+    const v = raw?.trim() || '';
+    const note = raw != null && !v ? 'present but empty' : name === 'SESSION_SECRET' && v && v.length < 32 ? `only ${v.length} characters` : undefined;
+    return { name, set: !!v && !note, note };
+  });
+  // Names that look like ours but aren't exact (typos, spaces, lowercase).
+  const exact = new Set(REQUIRED);
+  const lookalikes = Object.keys(process.env).filter((k) => !exact.has(k) && REQUIRED.some((r) => k.trim().toUpperCase() === r || k.toUpperCase().replace(/[^A-Z]/g, '') === r.replace(/_/g, '')));
+  return { env: process.env.VERCEL_ENV || 'unknown', host: process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL || 'unknown', vars, lookalikes };
+}
+
 /** Why sign-in can't work yet, in plain words, or null when the settings look right. */
 export function setupProblem(): string | null {
   if (!process.env.APP_PASSWORD?.trim()) return 'APP_PASSWORD isn\'t set in Vercel (or the app wasn\'t redeployed after adding it).';
