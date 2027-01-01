@@ -13,6 +13,7 @@ body { font-family: var(--font-inter), system-ui, -apple-system, 'Segoe UI', san
 .brandrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .brand { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 20px; letter-spacing: .01em; }
 .brand img { width: 30px; height: 30px; display: block; }
+.brand img.brand-logo { width: auto; height: 44px; }
 .tag, .hero-lbl { color: #aeb6bb; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; margin: 0; }
 .herogrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 32px; margin-top: clamp(14px, 2vw, 22px); align-items: end; }
 .hero-num { display: block; font-weight: 600; font-size: clamp(40px, 7.4vw, 76px); line-height: 1.05; letter-spacing: -.02em; }

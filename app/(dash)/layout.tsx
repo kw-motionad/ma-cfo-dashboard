@@ -25,7 +25,7 @@ export default async function DashLayout({ children }: { children: React.ReactNo
       <header className="topbar">
         <div className="wrap">
           <div className="brandrow">
-            <div className="brand"><img src="/ma-sun.png" alt="" width={30} height={30} /><span>MOTION ADRENALINE</span></div>
+            <div className="brand"><img className="brand-logo" src="/ma-logo.png" alt="Motion Adrenaline" /></div>
             <div className="syncbox">
               <span className="tag">Synced {when(d.takenAt)}</span>
               <form action={refreshNow}><button className="btn ghost" type="submit">Refresh</button></form>
