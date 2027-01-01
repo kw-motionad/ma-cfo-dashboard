@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { isSignedIn } from '@/lib/auth';
 import { db } from '@/lib/supabase';
@@ -71,10 +70,7 @@ export default async function LoansPage({ searchParams }: { searchParams: Promis
     <div>
       <header className="hero slim">
         <div className="wrap">
-          <div className="brandrow">
-            <div className="brand"><img src="/ma-sun.png" alt="" width={30} height={30} /><span>MOTION ADRENALINE</span></div>
-            <Link href="/" className="tag backlink">← Back to dashboard</Link>
-          </div>
+          <a href="/settings" className="tag backlink">← All settings</a>
           <h1 className="page-title">Edit loans</h1>
           <p className="hero-lbl">Rates, payments, balances and notes · changes show on the dashboard right away</p>
         </div>

@@ -1,11 +1,16 @@
 import 'server-only';
 import { db } from './supabase';
-import { parseBalanceSheet, summarizeReceivables, type Snapshot } from './xero-parse';
+import {
+  monthEnd, monthLabel, monthStart, openItems, parseBalanceSheet, parseBankSummary, parsePnlMonthly, revenueByCustomer,
+  summarizeReceivables, type BankMonth, type Snapshot
+} from './xero-parse';
 
 // Read-only granular scopes (required for Xero apps created on or after 2 March 2026).
 export const XERO_SCOPES = [
   'offline_access',
   'accounting.reports.balancesheet.read',
+  'accounting.reports.profitandloss.read',
+  'accounting.reports.banksummary.read',
   'accounting.invoices.read'
 ].join(' ');
 
@@ -108,21 +113,70 @@ function todayIn(tz: string): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 }
 
-/** Pulls the balance sheet and unpaid customer invoices from Xero. */
+type Doc = { AmountDue?: number; Total?: number; SubTotal?: number; DueDateString?: string; DueDate?: string; Contact?: { Name?: string } };
+
+async function allInvoices(token: string, tenantId: string, query: string): Promise<Doc[]> {
+  const out: Doc[] = [];
+  for (let page = 1; page <= 30; page++) {
+    const json = (await xeroGet(`/Invoices?${query}&summaryOnly=true&page=${page}`, token, tenantId)) as { Invoices?: Doc[] };
+    const batch = json.Invoices || [];
+    out.push(...batch);
+    if (batch.length < 100) break;
+  }
+  return out;
+}
+
+/** Explains a Xero failure in plain words; a 401/403 on a report usually means the connection predates a new permission. */
+function why(part: string, e: unknown): string {
+  const msg = e instanceof Error ? e.message : String(e);
+  if (/\((401|403)\)/.test(msg)) return `${part}: Xero refused access. Click Connect Xero again to approve the new read permissions.`;
+  return `${part}: ${msg}`;
+}
+
+/** Pulls everything the dashboard shows from Xero. The balance sheet is required; each other part fails on its own. */
 export async function fetchSnapshot(): Promise<Snapshot> {
   const { token, tenantId, tenantName } = await accessToken();
   const asOf = todayIn(process.env.APP_TIMEZONE || 'America/New_York');
+  const year = asOf.slice(0, 4);
+  const warnings: string[] = [];
 
   const bs = parseBalanceSheet(await xeroGet(`/Reports/BalanceSheet?date=${asOf}`, token, tenantId));
 
-  const invoices: { AmountDue?: number; DueDateString?: string; DueDate?: string }[] = [];
-  const where = encodeURIComponent('Type=="ACCREC"');
-  for (let page = 1; page <= 20; page++) {
-    const json = (await xeroGet(`/Invoices?where=${where}&Statuses=AUTHORISED&summaryOnly=true&page=${page}`, token, tenantId)) as { Invoices?: typeof invoices };
-    const batch = json.Invoices || [];
-    invoices.push(...batch);
-    if (batch.length < 100) break;
-  }
+  const arWhere = encodeURIComponent('Type=="ACCREC"');
+  let arDocs: Doc[] = [];
+  try { arDocs = await allInvoices(token, tenantId, `where=${arWhere}&Statuses=AUTHORISED`); }
+  catch (e) { warnings.push(why('Unpaid invoices', e)); }
+
+  let billsOpen: Snapshot['billsOpen'];
+  try {
+    const apWhere = encodeURIComponent('Type=="ACCPAY"');
+    billsOpen = openItems(await allInvoices(token, tenantId, `where=${apWhere}&Statuses=AUTHORISED`));
+  } catch (e) { warnings.push(why('Unpaid bills', e)); }
+
+  let customersYtd: Snapshot['customersYtd'];
+  try {
+    const ytdWhere = encodeURIComponent(`Type=="ACCREC" AND Date>=DateTime(${year},01,01)`);
+    customersYtd = revenueByCustomer(await allInvoices(token, tenantId, `where=${ytdWhere}&Statuses=AUTHORISED,PAID`));
+  } catch (e) { warnings.push(why('Revenue by customer', e)); }
+
+  let pnl: Snapshot['pnl'];
+  try {
+    const latest = monthStart(asOf);
+    const json = await xeroGet(`/Reports/ProfitAndLoss?fromDate=${latest}&toDate=${monthEnd(latest)}&periods=11&timeframe=MONTH`, token, tenantId);
+    pnl = parsePnlMonthly(json, latest);
+  } catch (e) { warnings.push(why('Profit and loss', e)); }
+
+  let bank: BankMonth[] | undefined;
+  try {
+    const months: BankMonth[] = [];
+    for (let back = 11; back >= 0; back--) {
+      const start = monthStart(asOf, back);
+      const end = back === 0 ? asOf : monthEnd(start);
+      const b = parseBankSummary(await xeroGet(`/Reports/BankSummary?fromDate=${start}&toDate=${end}`, token, tenantId));
+      months.push({ label: monthLabel(start), start, ...b });
+    }
+    bank = months;
+  } catch (e) { warnings.push(why('Cash in and out', e)); }
 
   return {
     tenantName,
@@ -130,6 +184,12 @@ export async function fetchSnapshot(): Promise<Snapshot> {
     asOf,
     totals: bs.totals,
     lines: bs.lines,
-    receivables: summarizeReceivables(invoices, asOf)
+    receivables: summarizeReceivables(arDocs, asOf),
+    arOpen: openItems(arDocs),
+    billsOpen,
+    customersYtd,
+    pnl,
+    bank,
+    warnings
   };
 }

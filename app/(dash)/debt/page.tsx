@@ -1,7 +1,4 @@
-import { redirect } from 'next/navigation';
-import { isSignedIn } from '@/lib/auth';
 import { loadDashboard } from '@/lib/data';
-import { logout, refreshNow } from './actions';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,21 +12,10 @@ const when = (iso: string | null) =>
 
 const CAT_COLOR: Record<string, string> = { 'Loan / LOC': 'var(--teal)', 'Credit card': 'var(--card-ink)', 'Other liability': 'var(--grey)' };
 
-const NOTICES: Record<string, { text: string; bad?: boolean }> = {
-  connected: { text: 'Xero is connected and the first sync ran.' },
-  denied: { text: 'Xero access was not granted. Connect again when you are ready.', bad: true },
-  bad_state: { text: 'That Xero sign-in link expired. Start the connection again.', bad: true },
-  failed: { text: 'Connecting to Xero failed. Check the Xero keys in Vercel and try again.', bad: true },
-  sync_failed: { text: 'The refresh from Xero failed. The numbers below are from the last good sync.', bad: true }
-};
-
-export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  if (!(await isSignedIn())) redirect('/login');
-  const params = await searchParams;
+export default async function DebtPage() {
   const d = await loadDashboard();
   const { model: m, snapshot: s } = d;
   const t = s?.totals;
-  const notice = params.xero ? NOTICES[params.xero] : params.synced ? { text: 'Refreshed from Xero.' } : null;
 
   const maxBal = Math.max(1, ...m.rows.map((r) => r.effectiveBalance));
   const interestRows = m.rows.filter((r) => r.effectiveBalance > 0 && (r.interest || 0) > 0).sort((a, b) => (b.interest || 0) - (a.interest || 0));
@@ -41,10 +27,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     <div>
       <header className="hero">
         <div className="wrap">
-          <div className="brandrow">
-            <div className="brand"><img src="/ma-sun.png" alt="" width={30} height={30} /><span>MOTION ADRENALINE</span></div>
-            <span className="tag">{new Date().getFullYear()} / Business debt</span>
-          </div>
           <div className="herogrid">
             <div>
               <span className="hero-num tab">{$(m.summary.total)}</span>
@@ -58,19 +40,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           <div className="herorow">
             <span><b>{m.summary.accounts}</b> accounts with a balance</span>
             <span><b className="tab">{t ? $0(t.totalLiabilities) : '—'}</b> total liabilities in Xero</span>
-            <span>Synced <b>{when(d.takenAt)}</b></span>
+            <span>Loan list updated <b>{when(d.loansUpdatedAt)}</b></span>
           </div>
         </div>
       </header>
 
       <main className="wrap body">
-        {notice ? <p className={`banner${notice.bad ? ' bad' : ''}`}>{notice.text}</p> : null}
-        {!d.xeroConnected ? (
-          <p className="banner">Xero isn&apos;t connected yet. <a href="/api/xero/connect">Connect Xero</a></p>
-        ) : null}
-        {d.lastSync && !d.lastSync.ok ? (
-          <p className="banner bad">Last sync failed ({when(d.lastSync.ran_at)}): {d.lastSync.message}</p>
-        ) : null}
 
         <p className="lede">
           Business debt stands at <b className="tab">{$(m.summary.total)}</b> across <b>{m.summary.accounts}</b> accounts.{' '}
@@ -78,10 +53,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         </p>
 
         <section>
-          <div className="toolbar">
-            <h2 className="sec">01 / Live from Xero</h2>
-            <form action={refreshNow}><button className="btn light" type="submit">Refresh from Xero</button></form>
-          </div>
+          <h2 className="sec">01 / Balance sheet from Xero</h2>
           <p className="small">Balance sheet {s?.reportDate ? `as of ${s.reportDate}` : 'not synced yet'} · synced {when(d.takenAt)}</p>
           <div className="tiles">
             <div className="card">
@@ -254,19 +226,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         ) : null}
       </main>
 
-      <footer className="foot">
-        <div className="wrap">
-          <div>
-            <p className="hero-lbl">Where the numbers come from</p>
-            <p className="foot-line">Cash and liabilities from Xero. Loan terms from the loan list.</p>
-          </div>
-          <div style={{ display: 'flex', gap: 18, alignItems: 'flex-end' }}>
-            <a href="/loans" style={{ color: '#aeb6bb', fontSize: 14 }}>Edit loans</a>
-            <form action={logout}><button type="submit">Sign out</button></form>
-            <span className="foot-year">{new Date().getFullYear()}</span>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

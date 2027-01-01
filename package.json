@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --test --experimental-strip-types tests/core.test.ts tests/loan-form.test.ts"
+    "test": "node --test --experimental-strip-types tests/core.test.ts tests/loan-form.test.ts tests/finance.test.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",
