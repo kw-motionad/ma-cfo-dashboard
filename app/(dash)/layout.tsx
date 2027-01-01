@@ -37,7 +37,7 @@ export default async function DashLayout({ children }: { children: React.ReactNo
 
       <div className="wrap notices">
         {!d.xeroConnected ? <p className="banner">Xero isn&apos;t connected yet. <a href="/api/xero/connect">Connect Xero</a></p> : null}
-        {d.lastSync && !d.lastSync.ok ? <p className="banner bad">Last sync failed ({when(d.lastSync.ran_at)}): {d.lastSync.message}</p> : null}
+        {d.xeroConnected && d.lastSync && !d.lastSync.ok ? <p className="banner bad">Last sync failed ({when(d.lastSync.ran_at)}): {d.lastSync.message}</p> : null}
         {warnings.length ? (
           <details className="banner warn">
             <summary>{warnings.length} part{warnings.length > 1 ? 's' : ''} of the last sync didn&apos;t load. {warnings.some((w) => /Connect Xero again/.test(w)) ? <a href="/api/xero/connect">Reconnect Xero</a> : null}</summary>
