@@ -2,10 +2,12 @@
 
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { checkPassword, clearSession, createSession, isSignedIn } from '@/lib/auth';
+import { checkPassword, clearSession, createSession, isSignedIn, setupProblem } from '@/lib/auth';
 import { runSync } from '@/lib/sync';
 
 export async function login(_prev: { error?: string } | undefined, form: FormData): Promise<{ error?: string }> {
+  const problem = setupProblem();
+  if (problem) return { error: `Sign-in isn't set up yet: ${problem}` };
   const pw = String(form.get('password') || '');
   if (!checkPassword(pw)) {
     await new Promise((r) => setTimeout(r, 800)); // slow down guessing

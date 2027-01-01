@@ -6,7 +6,7 @@ export const SESSION_COOKIE = 'ma_session';
 const MAX_AGE = 60 * 60 * 24 * 90; // 90 days: sign in once in Wavebox and stay signed in
 
 function secret(): string {
-  const s = process.env.SESSION_SECRET;
+  const s = process.env.SESSION_SECRET?.trim();
   if (!s || s.length < 32) throw new Error('SESSION_SECRET must be set to at least 32 characters.');
   return s;
 }
@@ -20,11 +20,19 @@ function safeEqual(a: string, b: string): boolean {
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
+/** Why sign-in can't work yet, in plain words, or null when the settings look right. */
+export function setupProblem(): string | null {
+  if (!process.env.APP_PASSWORD?.trim()) return 'APP_PASSWORD isn\'t set in Vercel (or the app wasn\'t redeployed after adding it).';
+  const s = process.env.SESSION_SECRET?.trim() || '';
+  if (s.length < 32) return `SESSION_SECRET in Vercel must be at least 32 characters (it's ${s.length}).`;
+  return null;
+}
+
 export function checkPassword(input: string): boolean {
-  const pw = process.env.APP_PASSWORD;
+  const pw = process.env.APP_PASSWORD?.trim();
   if (!pw) return false;
-  // Compare HMACs so length differences don't leak.
-  return safeEqual(sign(`pw:${input}`), sign(`pw:${pw}`));
+  // Trim both sides so a stray space from copy-paste doesn't lock you out. Compare HMACs so lengths don't leak.
+  return safeEqual(sign(`pw:${input.trim()}`), sign(`pw:${pw}`));
 }
 
 export async function createSession() {
