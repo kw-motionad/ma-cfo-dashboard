@@ -64,9 +64,21 @@ Add the Vercel address as a custom app in Wavebox, use `MA Debt Icon 512.png` as
 - **Xero connection:** each sync renews the Xero sign-in. If the app goes unused for about 60 days, Xero drops the connection, and you click **Connect Xero** again.
 
 ## Updating loan terms
-Loan balances, APRs, payments and notes live in Supabase → **Table Editor → `cfo_loans`**. Edit them there, or edit `supabase/seed.sql` and run it again.
+Click **Edit loans** on the dashboard (section 06, or the footer). From there you can:
+- change any account's APR, monthly payment, balance, maturity, category or notes
+- add a new loan, line of credit or card
+- **Mark paid off** (sets the balance to $0 and moves it to the paid-off list) or **Hide from dashboard** (and show it again later)
+- link an account's balance to Xero by picking its Xero account from a list
 
-**Let Xero drive a balance:** section **07 / Liabilities in Xero** on the dashboard lists every Xero liability account. Copy an account's exact name into that loan's `xero_account` column. From then on, that loan's balance comes from Xero. If the name doesn't match, the dashboard says so under the account and falls back to the manual balance.
+Every change is recorded in **Change history** with the old and new value and the time. Interest, average APR and totals recalculate from these numbers the moment you save.
+
+APR accepts `7.75`, `7.75%` or `~10%` for an approximate rate. Dollar amounts accept `$1,234.56` or `1234.56`.
+
+**When a balance follows Xero:** once an account is linked, its balance comes from the latest Xero sync. The manual balance is kept only as a fallback in case the Xero account is renamed or removed (the dashboard flags that). APR, payment and notes always stay manual, since Xero doesn't track them.
+
+**If you set up the database before the Edit loans page existed,** run `supabase/migrations/002_loan_changes.sql` once in the Supabase SQL Editor to add the change-history table. New setups get it from `schema.sql`.
+
+You can still edit `cfo_loans` directly in Supabase → Table Editor. Changes made there won't appear in the change history.
 
 ## Moving to QuickBooks (February)
 All accounting calls live in `lib/xero.ts`, and the parsing is in `lib/xero-parse.ts`. The dashboard only reads the snapshot shape (`Snapshot` in `lib/xero-parse.ts`). A QuickBooks version adds `lib/quickbooks.ts` that returns the same shape from the QuickBooks Balance Sheet report and open invoices, plus its own connect/callback routes. The page, tables and loan terms don't change.

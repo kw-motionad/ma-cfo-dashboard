@@ -185,7 +185,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         </section>
 
         <section>
-          <h2 className="sec">06 / All business accounts</h2>
+          <div className="toolbar">
+            <h2 className="sec">06 / All business accounts</h2>
+            <a className="btn light" href="/loans">Edit loans</a>
+          </div>
           <div className="tablewrap">
             <table>
               <thead>
@@ -258,6 +261,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             <p className="foot-line">Cash and liabilities from Xero. Loan terms from the loan list.</p>
           </div>
           <div style={{ display: 'flex', gap: 18, alignItems: 'flex-end' }}>
+            <a href="/loans" style={{ color: '#aeb6bb', fontSize: 14 }}>Edit loans</a>
             <form action={logout}><button type="submit">Sign out</button></form>
             <span className="foot-year">{new Date().getFullYear()}</span>
           </div>

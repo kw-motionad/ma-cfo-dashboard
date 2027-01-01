@@ -92,3 +92,32 @@ details.more summary { cursor: pointer; color: var(--muted); font-size: 14px; ma
 .login .err { color: #ffb4b4; font-size: 14px; margin: 0; }
 td:nth-child(2) { white-space: nowrap; }
 td:first-child { min-width: 180px; }
+
+/* Edit loans */
+.hero.slim { padding-bottom: 24px; }
+.page-title { font-size: clamp(32px, 5vw, 48px); font-weight: 600; letter-spacing: -.02em; margin: 18px 0 6px; }
+.backlink { color: #aeb6bb; text-decoration: none; }
+.backlink:hover { color: #fff; }
+.loanlist { display: flex; flex-direction: column; margin-top: 12px; border-top: 1px solid var(--rule); }
+.loan { border-bottom: 1px solid var(--rule); }
+.loan > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 2.2fr) 1fr .8fr 1.2fr; gap: 8px 16px; align-items: baseline; padding: 12px 0; }
+.loan > summary::-webkit-details-marker { display: none; }
+.loan > summary:hover .lname { color: var(--teal); }
+.loan[open] > summary { border-bottom: 3px solid var(--teal); }
+.lname { font-weight: 600; font-size: 16px; }
+.lmeta { color: var(--muted); font-size: 14px; }
+.lbal { text-align: right; font-weight: 600; }
+.lbal em { font-style: normal; color: var(--teal); font-size: 12px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; }
+@media (max-width: 560px) { .loan > summary { grid-template-columns: 1fr auto; } .loan > summary .lmeta { display: none; } }
+.loanform { padding: 16px 0 4px; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px 20px; }
+.fields .span2 { grid-column: span 2; }
+.fields .span3 { grid-column: 1 / -1; }
+@media (max-width: 560px) { .fields .span2 { grid-column: 1 / -1; } }
+.fields label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; letter-spacing: .02em; color: var(--muted); text-transform: uppercase; }
+.fields input, .fields select, .fields textarea { font: inherit; font-size: 15px; text-transform: none; letter-spacing: 0; font-weight: 400; color: #111; padding: 9px 10px; border: 1px solid #cfd6da; background: #fff; border-radius: 0; width: 100%; }
+.fields input:focus, .fields select:focus, .fields textarea:focus { outline: 2px solid var(--teal); outline-offset: -1px; border-color: var(--teal); }
+.fields small { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--teal); font-size: 12px; }
+.actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 16px; }
+.actions.secondary { margin: 10px 0 16px; gap: 10px; }
+.actions form { margin: 0; }

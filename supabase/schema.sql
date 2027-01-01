@@ -47,3 +47,15 @@ alter table cfo_xero_connection enable row level security;
 alter table cfo_snapshots       enable row level security;
 alter table cfo_loans           enable row level security;
 alter table cfo_sync_log        enable row level security;
+
+-- Added with the Edit loans page: a record of every manual change.
+create table if not exists cfo_loan_changes (
+  id         bigserial primary key,
+  changed_at timestamptz not null default now(),
+  account    text not null,
+  field      text not null,
+  old_value  text,
+  new_value  text
+);
+create index if not exists cfo_loan_changes_at on cfo_loan_changes (changed_at desc);
+alter table cfo_loan_changes enable row level security;
